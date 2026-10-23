@@ -56,9 +56,9 @@ SUB ball_get_25grid
     DPRINT "ball_get_25grid", DEBUG_AVG 
     DIM AS INTEGER x, y, grid_x, grid_y, char
     FOR y%=1 TO 5
-        grid_y% = clamp(BALL.Y%-5 + y%, LEVEL.START_Y%, LEVEL.END_Y%)
+        grid_y% = clamp(BALL.Y%-3 + y%, LEVEL.START_Y%, LEVEL.END_Y%)
         FOR x% = 1 TO 5
-            grid_x% = clamp(BALL.X%-5 + x%, LEVEL.START_X%, LEVEL.END_X%)
+            grid_x% = clamp(BALL.X%-3 + x%, LEVEL.START_X%, LEVEL.END_X%)
             screen_set_active_page GAME_SCREEN
             char% = SCREEN(grid_y%, grid_x%)
             IF char% <> ASC(BALL.DISPLAY$) THEN 
@@ -152,508 +152,122 @@ FUNCTION ball_will_bounce_25grid% (y%, x%)
 END FUNCTION
 
 
-FUNCTION ball_will_invert_path% ()
-    DPRINT "ball_will_invert_path()", DEBUG_AVG
-    DIM AS INTEGER top_left, top_right, bot_left, bot_right, sum
-    '_3L = 3 L shape neighbors _2L = partial L shape neighbors (2 but not 3)
-    DIM AS INTEGER top_left_2L, top_right_2L, bot_left_2L, bot_right_2L
-    DIM AS INTEGER top_left_3L, top_right_3L, bot_left_3L, bot_right_3L
-    DIM AS INTEGER top_left_4L, top_right_4L, bot_left_4L, bot_right_4L
-    DIM AS INTEGER top_left_5L, top_right_5L, bot_left_5L, bot_right_5L
-
-    'x..
-    '.*.
-    '...\ = x-1 y-1
-    top_left% = ( _
-            (BALL_9GRID(1,1) = 1) _
-        AND (BALL_9GRID(1,2) = 0) _
-        AND (BALL_9GRID(1,3) = 0) _
-        AND (BALL_9GRID(2,1) = 0) _
-        AND (BALL_9GRID(2,2) = 0) _
-        AND (BALL_9GRID(2,3) = 0) _
-        AND (BALL_9GRID(3,1) = 0) _
-        AND (BALL_9GRID(3,2) = 0) _
-        AND (BALL_9GRID(3,3) = 0) _
-    )
-    '..x
-    '.*.
-    '.../ = x+1 y-1
-    top_right% = ( _
-            (BALL_9GRID(1,1) = 0) _
-        AND (BALL_9GRID(1,2) = 0) _
-        AND (BALL_9GRID(1,3) = 1) _
-        AND (BALL_9GRID(2,1) = 0) _
-        AND (BALL_9GRID(2,2) = 0) _
-        AND (BALL_9GRID(2,3) = 0) _
-        AND (BALL_9GRID(3,1) = 0) _
-        AND (BALL_9GRID(3,2) = 0) _
-        AND (BALL_9GRID(3,3) = 0) _
-    )
-    '...
-    '.*.
-    'x../ = x-1 y+1
-    bot_left% = ( _
-            (BALL_9GRID(1,1) = 0) _
-        AND (BALL_9GRID(1,2) = 0) _
-        AND (BALL_9GRID(1,3) = 0) _
-        AND (BALL_9GRID(2,1) = 0) _
-        AND (BALL_9GRID(2,2) = 0) _
-        AND (BALL_9GRID(2,3) = 0) _
-        AND (BALL_9GRID(3,1) = 1) _
-        AND (BALL_9GRID(3,2) = 0) _
-        AND (BALL_9GRID(3,3) = 0) _
-    )
-    '...
-    '.*.
-    '..x\ = x+1 y+1
-    bot_right% = ( _
-            (BALL_9GRID(1,1) = 0) _
-        AND (BALL_9GRID(1,2) = 0) _
-        AND (BALL_9GRID(1,3) = 0) _
-        AND (BALL_9GRID(2,1) = 0) _
-        AND (BALL_9GRID(2,2) = 0) _
-        AND (BALL_9GRID(2,3) = 0) _
-        AND (BALL_9GRID(3,1) = 0) _
-        AND (BALL_9GRID(3,2) = 0) _
-        AND (BALL_9GRID(3,3) = 1) _
-    )
-    'xx.
-    'x*.
-    '...\ = x-1 y-1
-    top_left_2L% = ( _
-            (BALL_9GRID(1,1) = 1) _
-        AND (BALL_9GRID(1,2) = 1) _
-        AND (BALL_9GRID(1,3) = 0) _
-        AND (BALL_9GRID(2,1) = 1) _
-        AND (BALL_9GRID(2,2) = 0) _
-        AND (BALL_9GRID(2,3) = 0) _
-        AND (BALL_9GRID(3,1) = 0) _
-        AND (BALL_9GRID(3,2) = 0) _
-        AND (BALL_9GRID(3,3) = 0) _
-    )
-    '.xx
-    '.*x
-    '.../ = x+1 y-1
-    top_right_2L% = ( _
-            (BALL_9GRID(1,1) = 0) _
-        AND (BALL_9GRID(1,2) = 1) _
-        AND (BALL_9GRID(1,3) = 1) _
-        AND (BALL_9GRID(2,1) = 0) _
-        AND (BALL_9GRID(2,2) = 0) _
-        AND (BALL_9GRID(2,3) = 1) _
-        AND (BALL_9GRID(3,1) = 0) _
-        AND (BALL_9GRID(3,2) = 0) _
-        AND (BALL_9GRID(3,3) = 0) _
-    )
-    '...
-    'x*.
-    'xx./ = x-1 y+1
-    bot_left_2L% = ( _
-            (BALL_9GRID(1,1) = 0) _
-        AND (BALL_9GRID(1,2) = 0) _
-        AND (BALL_9GRID(1,3) = 0) _
-        AND (BALL_9GRID(2,1) = 1) _
-        AND (BALL_9GRID(2,2) = 0) _
-        AND (BALL_9GRID(2,3) = 0) _
-        AND (BALL_9GRID(3,1) = 1) _
-        AND (BALL_9GRID(3,2) = 1) _
-        AND (BALL_9GRID(3,3) = 0) _
-    )
-    '...
-    '.*x
-    '.xx\ = x+1 y+1
-    bot_right_2L% = ( _
-            (BALL_9GRID(1,1) = 0) _
-        AND (BALL_9GRID(1,2) = 0) _
-        AND (BALL_9GRID(1,3) = 0) _
-        AND (BALL_9GRID(2,1) = 0) _
-        AND (BALL_9GRID(2,2) = 0) _
-        AND (BALL_9GRID(2,3) = 1) _
-        AND (BALL_9GRID(3,1) = 0) _
-        AND (BALL_9GRID(3,2) = 1) _
-        AND (BALL_9GRID(3,3) = 1) _
-    )
-    'xxx
-    'x*.
-    'x..\ = x-1 y-1
-    top_left_3L% = ( _
-            (BALL_9GRID(1,1) = 1) _
-        AND (BALL_9GRID(1,2) = 1) _
-        AND (BALL_9GRID(1,3) = 1) _
-        AND (BALL_9GRID(2,1) = 1) _
-        AND (BALL_9GRID(2,2) = 0) _
-        AND (BALL_9GRID(2,3) = 0) _
-        AND (BALL_9GRID(3,1) = 1) _
-        AND (BALL_9GRID(3,2) = 0) _
-        AND (BALL_9GRID(3,3) = 0) _
-    )
-    'xxx
-    '.*x
-    '..x/ = x+1 y-1
-    top_right_3L% = ( _
-            (BALL_9GRID(1,1) = 1) _
-        AND (BALL_9GRID(1,2) = 1) _
-        AND (BALL_9GRID(1,3) = 1) _
-        AND (BALL_9GRID(2,1) = 0) _
-        AND (BALL_9GRID(2,2) = 0) _
-        AND (BALL_9GRID(2,3) = 1) _
-        AND (BALL_9GRID(3,1) = 0) _
-        AND (BALL_9GRID(3,2) = 0) _
-        AND (BALL_9GRID(3,3) = 1) _
-    )
-    'x..
-    'x*.
-    'xxx/ = x-1 y+1
-    bot_left_3L% = ( _
-            (BALL_9GRID(1,1) = 1) _
-        AND (BALL_9GRID(1,2) = 0) _
-        AND (BALL_9GRID(1,3) = 0) _
-        AND (BALL_9GRID(2,1) = 1) _
-        AND (BALL_9GRID(2,2) = 0) _
-        AND (BALL_9GRID(2,3) = 0) _
-        AND (BALL_9GRID(3,1) = 1) _
-        AND (BALL_9GRID(3,2) = 1) _
-        AND (BALL_9GRID(3,3) = 1) _
-    )
-    '..x
-    '.*x
-    'xxx\ = x+1 y+1
-    bot_right_3L% = ( _
-            (BALL_9GRID(1,1) = 0) _
-        AND (BALL_9GRID(1,2) = 0) _
-        AND (BALL_9GRID(1,3) = 1) _
-        AND (BALL_9GRID(2,1) = 0) _
-        AND (BALL_9GRID(2,2) = 0) _
-        AND (BALL_9GRID(2,3) = 1) _
-        AND (BALL_9GRID(3,1) = 1) _
-        AND (BALL_9GRID(3,2) = 1) _
-        AND (BALL_9GRID(3,3) = 1) _
-    )
-    'xx.
-    'x*.
-    'x..\ = x-1 y-1
-    top_left_4L% = ( _
-            (BALL_9GRID(1,1) = 1) _
-        AND (BALL_9GRID(1,2) = 1) _
-        AND (BALL_9GRID(1,3) = 0) _
-        AND (BALL_9GRID(2,1) = 1) _
-        AND (BALL_9GRID(2,2) = 0) _
-        AND (BALL_9GRID(2,3) = 0) _
-        AND (BALL_9GRID(3,1) = 1) _
-        AND (BALL_9GRID(3,2) = 0) _
-        AND (BALL_9GRID(3,3) = 0) _
-    )
-    '.xx
-    '.*x
-    '..x/ = x+1 y-1
-    top_right_4L% = ( _
-            (BALL_9GRID(1,1) = 0) _
-        AND (BALL_9GRID(1,2) = 1) _
-        AND (BALL_9GRID(1,3) = 1) _
-        AND (BALL_9GRID(2,1) = 0) _
-        AND (BALL_9GRID(2,2) = 0) _
-        AND (BALL_9GRID(2,3) = 1) _
-        AND (BALL_9GRID(3,1) = 0) _
-        AND (BALL_9GRID(3,2) = 0) _
-        AND (BALL_9GRID(3,3) = 1) _
-    )
-    'x..
-    'x*.
-    'xx./ = x-1 y+1
-    bot_left_4L% = ( _
-            (BALL_9GRID(1,1) = 1) _
-        AND (BALL_9GRID(1,2) = 0) _
-        AND (BALL_9GRID(1,3) = 0) _
-        AND (BALL_9GRID(2,1) = 1) _
-        AND (BALL_9GRID(2,2) = 0) _
-        AND (BALL_9GRID(2,3) = 0) _
-        AND (BALL_9GRID(3,1) = 1) _
-        AND (BALL_9GRID(3,2) = 1) _
-        AND (BALL_9GRID(3,3) = 0) _
-    )
-    '..x
-    '.*x
-    '.xx\ = x+1 y+1
-    bot_right_4L% = ( _
-            (BALL_9GRID(1,1) = 0) _
-        AND (BALL_9GRID(1,2) = 0) _
-        AND (BALL_9GRID(1,3) = 1) _
-        AND (BALL_9GRID(2,1) = 0) _
-        AND (BALL_9GRID(2,2) = 0) _
-        AND (BALL_9GRID(2,3) = 1) _
-        AND (BALL_9GRID(3,1) = 0) _
-        AND (BALL_9GRID(3,2) = 1) _
-        AND (BALL_9GRID(3,3) = 1) _
-    )
-    'x.x
-    'x*.
-    'x..\ = x-1 y-1
-    top_left_5L% = ( _
-            (BALL_9GRID(1,1) = 1) _
-        AND (BALL_9GRID(1,2) = 0) _
-        AND (BALL_9GRID(1,3) = 1) _
-        AND (BALL_9GRID(2,1) = 1) _
-        AND (BALL_9GRID(2,2) = 0) _
-        AND (BALL_9GRID(2,3) = 0) _
-        AND (BALL_9GRID(3,1) = 1) _
-        AND (BALL_9GRID(3,2) = 0) _
-        AND (BALL_9GRID(3,3) = 0) _
-    )
-    'x.x
-    '.*x
-    '..x/ = x+1 y-1
-    top_right_5L% = ( _
-            (BALL_9GRID(1,1) = 1) _
-        AND (BALL_9GRID(1,2) = 0) _
-        AND (BALL_9GRID(1,3) = 1) _
-        AND (BALL_9GRID(2,1) = 0) _
-        AND (BALL_9GRID(2,2) = 0) _
-        AND (BALL_9GRID(2,3) = 1) _
-        AND (BALL_9GRID(3,1) = 0) _
-        AND (BALL_9GRID(3,2) = 0) _
-        AND (BALL_9GRID(3,3) = 1) _
-    )
-    'x..
-    'x*.
-    'x.x/ = x-1 y+1
-    bot_left_5L% = ( _
-            (BALL_9GRID(1,1) = 1) _
-        AND (BALL_9GRID(1,2) = 0) _
-        AND (BALL_9GRID(1,3) = 0) _
-        AND (BALL_9GRID(2,1) = 1) _
-        AND (BALL_9GRID(2,2) = 0) _
-        AND (BALL_9GRID(2,3) = 0) _
-        AND (BALL_9GRID(3,1) = 1) _
-        AND (BALL_9GRID(3,2) = 0) _
-        AND (BALL_9GRID(3,3) = 1) _
-    )
-    '..x
-    '.*x
-    'x.x\ = x+1 y+1
-    bot_right_5L% = ( _
-            (BALL_9GRID(1,1) = 0) _
-        AND (BALL_9GRID(1,2) = 0) _
-        AND (BALL_9GRID(1,3) = 1) _
-        AND (BALL_9GRID(2,1) = 0) _
-        AND (BALL_9GRID(2,2) = 0) _
-        AND (BALL_9GRID(2,3) = 1) _
-        AND (BALL_9GRID(3,1) = 1) _
-        AND (BALL_9GRID(3,2) = 0) _
-        AND (BALL_9GRID(3,3) = 1) _
-    )
-    sum% = 0
-    DIM AS INTEGER will_corner, will_2L, will_3L, will_4L, will_5L, will_invert
-    will_corner% = FALSE
-    will_2L% = FALSE : will_3L% = FALSE : will_4L% = FALSE : will_5L% = FALSE
-    will_invert% = FALSE
-    IF top_left%  = TRUE AND BALL.X_DIR% = -1 AND BALL.Y_DIR% = -1 THEN 
-        sum% = sum% + 1 : will_corner% = TRUE
-    END IF
-    IF top_right% = TRUE AND BALL.X_DIR% = 1 AND BALL.Y_DIR% = -1 THEN 
-        sum% = sum% + 1 : will_corner% = TRUE
-    END IF
-    IF bot_left%  = TRUE AND BALL.X_DIR% = -1 AND BALL.Y_DIR% = 1 THEN 
-        sum% = sum% + 1 : will_corner% = TRUE
-    END IF
-    IF bot_right% = TRUE AND BALL.X_DIR% = 1 AND BALL.Y_DIR% = 1 THEN 
-        sum% = sum% + 1 : will_corner% = TRUE
-    END IF
-    IF top_left_2L%  = TRUE AND BALL.X_DIR% = -1 AND BALL.Y_DIR% = -1 THEN
-        sum% = sum% + 1 : will_2L% = TRUE
-    END IF
-    IF top_right_2L% = TRUE AND BALL.X_DIR% = 1 AND BALL.Y_DIR% = -1 THEN
-        sum% = sum% + 1 : will_2L% = TRUE
-    END IF
-    IF bot_left_2L%  = TRUE AND BALL.X_DIR% = -1 AND BALL.Y_DIR% = 1 THEN
-        sum% = sum% + 1 : will_2L% = TRUE
-    END IF
-    IF bot_right_2L% = TRUE AND BALL.X_DIR% = 1 AND BALL.Y_DIR% = 1 THEN
-        sum% = sum% + 1 : will_2L% = TRUE
-    END IF
-    IF top_left_3L%  = TRUE AND BALL.X_DIR% = -1 AND BALL.Y_DIR% = -1 THEN
-        sum% = sum% + 1 : will_3L% = TRUE
-    END IF
-    IF top_right_3L% = TRUE AND BALL.X_DIR% = 1 AND BALL.Y_DIR% = -1 THEN
-        sum% = sum% + 1 : will_3L% = TRUE
-    END IF
-    IF bot_left_3L%  = TRUE AND BALL.X_DIR% = -1 AND BALL.Y_DIR% = 1 THEN
-        sum% = sum% + 1 : will_3L% = TRUE
-    END IF
-    IF bot_right_3L% = TRUE AND BALL.X_DIR% = 1 AND BALL.Y_DIR% = 1 THEN
-        sum% = sum% + 1 : will_3L% = TRUE
-    END IF
-    IF top_left_4L%  = TRUE AND BALL.X_DIR% = -1 AND BALL.Y_DIR% = -1 THEN
-        sum% = sum% + 1 : will_4L% = TRUE
-    END IF
-    IF top_right_4L% = TRUE AND BALL.X_DIR% = 1 AND BALL.Y_DIR% = -1 THEN
-        sum% = sum% + 1 : will_4L% = TRUE
-    END IF
-    IF bot_left_4L%  = TRUE AND BALL.X_DIR% = -1 AND BALL.Y_DIR% = 1 THEN
-        sum% = sum% + 1 : will_4L% = TRUE
-    END IF
-    IF bot_right_4L% = TRUE AND BALL.X_DIR% = 1 AND BALL.Y_DIR% = 1 THEN
-        sum% = sum% + 1 : will_4L% = TRUE
-    END IF
-    IF top_left_5L%  = TRUE AND BALL.X_DIR% = -1 AND BALL.Y_DIR% = -1 THEN
-        sum% = sum% + 1 : will_5L% = TRUE
-    END IF
-    IF top_right_5L% = TRUE AND BALL.X_DIR% = 1 AND BALL.Y_DIR% = -1 THEN
-        sum% = sum% + 1 : will_5L% = TRUE
-    END IF
-    IF bot_left_5L%  = TRUE AND BALL.X_DIR% = -1 AND BALL.Y_DIR% = 1 THEN
-        sum% = sum% + 1 : will_5L% = TRUE
-    END IF
-    IF bot_right_5L% = TRUE AND BALL.X_DIR% = 1 AND BALL.Y_DIR% = 1 THEN
-        sum% = sum% + 1 : will_5L% = TRUE
-    END IF
-    IF sum% > 0 THEN will_invert% = TRUE
-    DPRINT "    top_left%=" + b$(top_left%), DEBUG_WTF
-    DPRINT "   top_right%=" + b$(top_right%), DEBUG_WTF
-    DPRINT "    bot_left%=" + b$(bot_left%), DEBUG_WTF
-    DPRINT "   bot_right%=" + b$(bot_right%), DEBUG_WTF
-    DPRINT " top_left_2L%=" + b$(top_left_2L%), DEBUG_WTF
-    DPRINT "top_right_2L%=" + b$(top_right_2L%), DEBUG_WTF
-    DPRINT " bot_left_2L%=" + b$(bot_left_2L%), DEBUG_WTF
-    DPRINT "bot_right_2L%=" + b$(bot_right_2L%), DEBUG_WTF
-    DPRINT " top_left_3L%=" + b$(top_left_3L%), DEBUG_WTF
-    DPRINT "top_right_3L%=" + b$(top_right_3L%), DEBUG_WTF
-    DPRINT " bot_left_3L%=" + b$(bot_left_3L%), DEBUG_WTF
-    DPRINT "bot_right_3L%=" + b$(bot_right_3L%), DEBUG_WTF
-    DPRINT " top_left_4L%=" + b$(top_left_4L%), DEBUG_WTF
-    DPRINT "top_right_4L%=" + b$(top_right_4L%), DEBUG_WTF
-    DPRINT " bot_left_4L%=" + b$(bot_left_4L%), DEBUG_WTF
-    DPRINT "bot_right_4L%=" + b$(bot_right_4L%), DEBUG_WTF
-    DPRINT " top_left_5L%=" + b$(top_left_5L%), DEBUG_WTF
-    DPRINT "top_right_5L%=" + b$(top_right_5L%), DEBUG_WTF
-    DPRINT " bot_left_5L%=" + b$(bot_left_5L%), DEBUG_WTF
-    DPRINT "bot_right_5L%=" + b$(bot_right_5L%), DEBUG_WTF
-    DPRINT "-------------", DEBUG_WTF
-    DPRINT " sum: " + n$(sum%), DEBUG_WTF
-    DPRINT "-------------", DEBUG_WTF
-    DPRINT " will invert%=" + b$(will_invert%), DEBUG_WTF
-    DPRINT " will_corner%=" + b$(will_corner%), DEBUG_WTF
-    DPRINT "     will_2L%=" + b$(will_2L%), DEBUG_WTF
-    DPRINT "     will_3L%=" + b$(will_3L%), DEBUG_WTF
-    DPRINT "     will_4L%=" + b$(will_4L%), DEBUG_WTF
-    DPRINT "     will_5L%=" + b$(will_5L%), DEBUG_WTF
-    IF sum% > 0 THEN
-        DPRINT "ball_will_invert_path = TRUE", DEBUG_WTF
-        ball_sound_invert
-        ball_will_invert_path% = TRUE
+FUNCTION ball_cell% (y%, x%)
+    ' What is at screen cell y%, x%: CELL_EMPTY, CELL_BLOCK, or CELL_WALL
+    ' (anything outside the level). Expects GAME_SCREEN to be the active page.
+    IF x% < LEVEL.START_X% OR x% > LEVEL.END_X% _
+    OR y% < LEVEL.START_Y% OR y% > LEVEL.END_Y% THEN
+        ball_cell% = CELL_WALL
+    ELSEIF SCREEN(y%, x%) = ASC(BLOCK.DISPLAY$) THEN
+        ball_cell% = CELL_BLOCK
     ELSE
-        DPRINT "ball_will_invert_path = FALSE", DEBUG_WTF
-        ball_will_invert_path% = FALSE
+        ball_cell% = CELL_EMPTY
     END IF
 END FUNCTION
 
 
-FUNCTION ball_will_bounce_left% ()
-    DPRINT "ball_will_bounce_left()", DEBUG_AVG
-    '..x
-    '.*x
-    '..x
-    IF BALL_9GRID(1,3) _
-     + BALL_9GRID(2,3) _
-     + BALL_9GRID(3,3) >= 2 _
-    THEN 
-        DPRINT "ball_will_bounce_left = TRUE", DEBUG_AVG
-        BALL.HIT_90_NUM% = 0
-        ball_will_bounce_left% = TRUE
-    ELSE
-        DPRINT "ball_will_bounce_left = FALSE", DEBUG_AVG
-        ball_will_bounce_left% = FALSE
-    END IF
+FUNCTION ball_can_go% (dy%, dx%)
+    ' A diagonal step is clear only when the target cell AND the two cells
+    ' it cuts between are empty. Checking those two cells is what stops the
+    ' ball slipping through the gap where two blocks meet at a corner.
+    ball_can_go% = FALSE
+    IF ball_cell(BALL.Y% + dy%, BALL.X% + dx%) <> CELL_EMPTY THEN EXIT FUNCTION
+    IF ball_cell(BALL.Y%, BALL.X% + dx%) <> CELL_EMPTY THEN EXIT FUNCTION
+    IF ball_cell(BALL.Y% + dy%, BALL.X%) <> CELL_EMPTY THEN EXIT FUNCTION
+    ball_can_go% = TRUE
 END FUNCTION
 
 
-FUNCTION ball_will_bounce_right% ()
-    DPRINT "ball_will_bounce_right()", DEBUG_AVG
-    'x..
-    'x*.
-    'x..
-    IF BALL_9GRID(1,1) _
-     + BALL_9GRID(2,1) _
-     + BALL_9GRID(3,1) >= 2 _
-    THEN 
-        DPRINT "ball_will_bounce_right = TRUE", DEBUG_AVG
-        BALL.HIT_90_NUM% = 0
-        ball_will_bounce_right% = TRUE
-    ELSE
-        DPRINT "ball_will_bounce_right = FALSE", DEBUG_AVG
-        ball_will_bounce_right% = FALSE
+FUNCTION ball_collide% ()
+    ' Bounce the ball off whatever is in front of it, then report whether
+    ' it can take its next step. The ball never moves into a solid cell.
+    DPRINT "ball_collide", DEBUG_AVG
+    DIM AS INTEGER dx, dy, side_x, side_y, i
+    screen_set_active_page GAME_SCREEN
+    dx% = BALL.X_DIR% : dy% = BALL.Y_DIR%
+
+    ' 1) Something directly beside (x) or above/below (y) the ball, on the
+    '    side it is heading toward: flip that axis. Both can flip at once
+    '    (inside corner of an L, or a corner of the level).
+    side_x% = ball_cell(BALL.Y%, BALL.X% + dx%)
+    side_y% = ball_cell(BALL.Y% + dy%, BALL.X%)
+    IF side_x% <> CELL_EMPTY THEN
+        ball_sound_side side_x%, dx%, 0
+        dx% = -dx%
     END IF
+    IF side_y% <> CELL_EMPTY THEN
+        ball_sound_side side_y%, 0, dy%
+        dy% = -dy%
+    END IF
+
+    ' 2) Both sides clear but the diagonal cell is solid: the ball hit an
+    '    outside corner point-first, so it goes straight back.
+    IF side_x% = CELL_EMPTY AND side_y% = CELL_EMPTY THEN
+        IF ball_cell(BALL.Y% + dy%, BALL.X% + dx%) <> CELL_EMPTY THEN
+            dx% = -dx% : dy% = -dy%
+            ball_sound_invert
+        END IF
+    END IF
+
+    ' 3) In a tight spot the new direction can still be blocked. Try the
+    '    other diagonals, straight back first.
+    IF NOT ball_can_go(dy%, dx%) THEN
+        FOR i% = 1 TO 3
+            SELECT CASE i%
+                CASE 1: dx% = -BALL.X_DIR% : dy% = -BALL.Y_DIR%
+                CASE 2: dx% = -BALL.X_DIR% : dy% =  BALL.Y_DIR%
+                CASE 3: dx% =  BALL.X_DIR% : dy% = -BALL.Y_DIR%
+            END SELECT
+            IF ball_can_go(dy%, dx%) THEN EXIT FOR
+        NEXT i%
+    END IF
+
+    BALL.X_DIR% = dx% : BALL.Y_DIR% = dy%
+    ball_collide% = ball_can_go(dy%, dx%)
 END FUNCTION
 
 
-FUNCTION ball_will_bounce_down% ()
-    DPRINT "ball_will_bounce_down()", DEBUG_AVG
-    'xxx
-    '.*.
-    '...
-    IF BALL_9GRID(1,1) _
-     + BALL_9GRID(1,2) _
-     + BALL_9GRID(1,3) >= 2 _
-    THEN 
-        DPRINT "ball_will_bounce_down = TRUE", DEBUG_AVG
-        BALL.HIT_90_NUM% = 0
-        ball_will_bounce_down% = TRUE
+SUB ball_sound_side (kind%, dx%, dy%)
+    ' Play the right sound (and count the stat) for a bounce off one side.
+    IF kind% = CELL_BLOCK THEN
+        ball_sound_hit_block
+    ELSEIF dx% = 1 THEN
+        ball_sound_bounce_right
+    ELSEIF dx% = -1 THEN
+        ball_sound_bounce_left
+    ELSEIF dy% = -1 THEN
+        ball_sound_bounce_top
     ELSE
-        DPRINT "ball_will_bounce_down = FALSE", DEBUG_AVG
-        ball_will_bounce_down% = FALSE
+        ball_sound_bounce_bot
     END IF
+END SUB
+
+
+FUNCTION ball_shift% (dy%, dx%, steps%)
+    ' Move the ball up to steps% cells, one at a time, stopping before
+    ' anything solid. Returns how many cells it moved. Used for every move
+    ' that isn't a normal step (chaos, corner nudge, unstick).
+    DIM AS INTEGER i, moved
+    screen_set_active_page GAME_SCREEN
+    IF dx% = 0 AND dy% = 0 THEN EXIT FUNCTION
+    FOR i% = 1 TO steps%
+        IF NOT ball_can_go(dy%, dx%) THEN EXIT FOR
+        BALL.Y% = BALL.Y% + dy% : BALL.X% = BALL.X% + dx%
+        moved% = moved% + 1
+    NEXT i%
+    ball_shift% = moved%
 END FUNCTION
 
 
-FUNCTION ball_will_bounce_up% ()
-    DPRINT "ball_will_bounce_up()", DEBUG_AVG
-    '...
-    '.*.
-    'xxx
-    IF BALL_9GRID(3,1) _
-     + BALL_9GRID(3,2) _
-     + BALL_9GRID(3,3) >= 2 _
-    THEN 
-        DPRINT "ball_will_bounce_up = TRUE", DEBUG_AVG
-        BALL.HIT_90_NUM% = 0
-        ball_will_bounce_up% = TRUE
-    ELSE
-        DPRINT "ball_will_bounce_up = FALSE", DEBUG_AVG
-        ball_will_bounce_up% = FALSE
-    END IF
-END FUNCTION
-
-
-SUB ball_hit_block
-    DPRINT "ball_hit_block", DEBUG_AVG
-    DIM AS INTEGER _
-        bouncing_up, bouncing_down, _
-        bouncing_left, bouncing_right, _
-        inverting_path, bouncing
-    bouncing%       = FALSE
-    bouncing_up%    = ball_will_bounce_up%
-    bouncing_down%  = ball_will_bounce_down%
-    bouncing_left%  = ball_will_bounce_left%
-    bouncing_right% = ball_will_bounce_right%
-    inverting_path% = ball_will_invert_path%
-    IF inverting_path% = TRUE THEN
-        BALL.Y_DIR% = BALL.Y_DIR% * -1
-        BALL.X_DIR% = BALL.X_DIR% * -1
-        BALL.HIT_90_NUM% = BALL.HIT_90_NUM% + 1
-        ball_sound_invert
-    ELSEIF bouncing_up% = TRUE THEN 
-        BALL.Y_DIR% = -1
-        bouncing% = TRUE
-    ELSEIF bouncing_down% = TRUE THEN 
-        BALL.Y_DIR% = 1
-        bouncing% = TRUE
-    ELSEIF bouncing_left% = TRUE THEN 
-        BALL.X_DIR% = -1
-        bouncing% = TRUE
-    ELSEIF bouncing_right% = TRUE THEN 
-         BALL.X_DIR% = 1
-        bouncing% = TRUE
-    END IF
-    IF bouncing% = TRUE THEN ball_sound_hit_block
+SUB ball_unstick
+    ' Every diagonal is blocked (e.g. a gap only 1 cell wide), so slide
+    ' one cell straight along the gap instead of freezing in place.
+    DPRINT "ball_unstick", DEBUG_AVG
+    IF ball_shift(0, BALL.X_DIR%, 1) > 0 THEN EXIT SUB
+    IF ball_shift(BALL.Y_DIR%, 0, 1) > 0 THEN EXIT SUB
+    BALL.X_DIR% = -BALL.X_DIR% : BALL.Y_DIR% = -BALL.Y_DIR%
+    IF ball_shift(0, BALL.X_DIR%, 1) > 0 THEN EXIT SUB
+    IF ball_shift(BALL.Y_DIR%, 0, 1) > 0 THEN EXIT SUB
 END SUB
 
 
@@ -677,16 +291,22 @@ END SUB
 SUB ball_move
     DPRINT "ball_move", DEBUG_AVG
     ball_erase BALL.Y%, BALL.X%
-    ball_get_9grid
-    IF (ball_will_bounce_9grid(BALL.Y%, BALL.X%)) THEN
-        ball_hit_block
+    IF DEBUG.ENABLED% = TRUE THEN ball_get_9grid
+    IF ball_collide% = TRUE THEN
+        BALL.X% = BALL.X% + BALL.X_DIR%
+        BALL.Y% = BALL.Y% + BALL.Y_DIR%
+    ELSE
+        ball_unstick
     END IF
-    BALL.X% = clamp(BALL.X% + BALL.X_DIR%, LEVEL.START_X%, LEVEL.END_X%)
-    BALL.Y% = clamp(BALL.Y% + BALL.Y_DIR%, LEVEL.START_Y%, LEVEL.END_Y%)
+    ball_draw
+    ball_chaos_unhold
+END SUB
+
+
+SUB ball_draw
     screen_set_active_page GAME_SCREEN
     COLOR BALL.KOLOR&, __SCREEN.BG_KOLOR&
     LOCATE BALL.Y%, BALL.X% : PRINT BALL.DISPLAY$;
-    ball_chaos_unhold
 END SUB
 
 SUB ball_chaos_hold
@@ -700,7 +320,8 @@ SUB ball_chaos_unhold
 END SUB
 
 SUB ball_chaos
-    DIM AS INTEGER old_x, old_y, x, y, sum
+    DPRINT "ball_chaos", DEBUG_MAX
+    DIM AS INTEGER old_x, old_y, x, y, sum, dx, dy
     ball_get_25grid
     FOR y% = 1 TO 5
         FOR x% = 1 TO 5
@@ -709,113 +330,49 @@ SUB ball_chaos
     NEXT y%
     IF sum% = 0 THEN
         old_x% = BALL.X% : old_y% = BALL.Y%
-        ball_erase old_y%, old_x%
-        BALL.X% = BALL.X% + (rand_in_range(0,1) * rand_sign)
-        BALL.Y% = BALL.Y% + (rand_in_range(0,1) * rand_sign)
-        DIM s AS STRING
-        s$ = "***** BALL_CHAOS_TIMER ***** "
-        s$ = s$ + "OLD BALL.Y%=" + n$(old_y%)
-        s$ = s$ + ", BALL.X%=" + n$(old_x%)
-        s$ = s$ + " -> NEW BALL.Y%=" + n$(BALL.Y%)
-        s$ = s$ + ", BALL.X%=" + n$(BALL.X%)
-        DPRINT s$, DEBUG_MIN
-        ball_sound_chaos
+        dx% = rand_in_range(0,1) * rand_sign
+        dy% = rand_in_range(0,1) * rand_sign
+        IF ball_shift(dy%, dx%, 1) > 0 THEN
+            ball_erase old_y%, old_x%
+            ball_draw
+            DIM s AS STRING
+            s$ = "***** BALL_CHAOS_TIMER ***** "
+            s$ = s$ + "OLD BALL.Y%=" + n$(old_y%)
+            s$ = s$ + ", BALL.X%=" + n$(old_x%)
+            s$ = s$ + " -> NEW BALL.Y%=" + n$(BALL.Y%)
+            s$ = s$ + ", BALL.X%=" + n$(BALL.X%)
+            DPRINT s$, DEBUG_MIN
+            ball_sound_chaos
+        END IF
     ELSE
         ball_chaos_hold
     END IF
 END SUB
 
 
-SUB ball_stay_in_bounds
-    DPRINT "ball_stay_in_bounds", DEBUG_AVG
-    DIM AS INTEGER new_x, pad
-    IF BALL.Y% <= LEVEL.START_Y% THEN 
-        ball_bounce_top
-    ELSEIF BALL.X% >= LEVEL.END_X% THEN 
-        ball_bounce_right
-    ELSEIF BALL.Y% >= LEVEL.END_Y% THEN 
-        ball_bounce_bot
-    ELSEIF BALL.X% <= LEVEL.START_X% THEN 
-        ball_bounce_left
-    END IF
+SUB ball_nudge_near_corners
+    ' When the ball passes the spot 3 cells in from a level corner, shove it
+    ' 1-3 cells sideways so it doesn't repeat the same path forever.
+    ' Walls are handled by ball_collide, like blocks.
+    DPRINT "ball_nudge_near_corners", DEBUG_AVG
+    DIM AS INTEGER pad, dir, old_x, old_y
     pad% = 3
-    'top left corner of level
-    IF BALL.Y% = (LEVEL.START_Y% + pad%) AND BALL.X% = (LEVEL.START_X% + pad%) THEN
-        DPRINT "* IN TOP LEFT CORNER OF LEVEL", DEBUG_AVG
-        new_x% = BALL.X% + rand_in_range(1,pad%)
-        IF new_x% <> BALL.X% THEN 
-            BALL.HIT_90_NUM% = 0
-            ball_erase BALL.Y%, BALL.X%
-            BALL.X% = new_x%
-            ball_sound_random
-            STATS.BALL_RANDOMS% = STATS.BALL_RANDOMS% + 1
-        END IF        
+    IF BALL.Y% <> LEVEL.START_Y% + pad% AND BALL.Y% <> LEVEL.END_Y% - pad% THEN EXIT SUB
+    IF BALL.X% = LEVEL.START_X% + pad% THEN
+        dir% = 1
+    ELSEIF BALL.X% = LEVEL.END_X% - pad% THEN
+        dir% = -1
+    ELSE
+        EXIT SUB
     END IF
-    'bottom left corner of level
-    IF BALL.Y% = (LEVEL.END_Y% - pad%) AND BALL.X% = (LEVEL.START_X% + pad%) THEN
-        DPRINT "* IN BOTTOM LEFT CORNER OF LEVEL", DEBUG_AVG
-        new_x% = BALL.X% + rand_in_range(1,pad%)
-        IF new_x% <> BALL.X% THEN 
-            BALL.HIT_90_NUM% = 0
-            ball_erase BALL.Y%, BALL.X%
-            BALL.X% = new_x%
-            ball_sound_random
-            STATS.BALL_RANDOMS% = STATS.BALL_RANDOMS% + 1
-        END IF
+    old_x% = BALL.X% : old_y% = BALL.Y%
+    IF ball_shift(0, dir%, rand_in_range(1, pad%)) > 0 THEN
+        DPRINT "* NEAR A LEVEL CORNER, NUDGED", DEBUG_AVG
+        BALL.HIT_90_NUM% = 0
+        ball_erase old_y%, old_x%
+        ball_draw
+        ball_sound_random
     END IF
-    'top right corner of level
-    IF BALL.Y% = (LEVEL.START_Y% + pad%) AND BALL.X% = (LEVEL.END_X% - pad%) THEN
-        DPRINT "* IN TOP RIGHT CORNER OF LEVEL", DEBUG_AVG
-        new_x% = BALL.X% - rand_in_range(1,pad%)
-        IF new_x% <> BALL.X% THEN 
-            BALL.HIT_90_NUM% = 0
-            ball_erase BALL.Y%, BALL.X%
-            BALL.X% = new_x%
-            ball_sound_random
-            STATS.BALL_RANDOMS% = STATS.BALL_RANDOMS% + 1
-        END IF
-    END IF
-    'bottom right corner of level
-    IF BALL.Y% = (LEVEL.END_Y% - pad%) AND BALL.X% = (LEVEL.END_X% - pad%) THEN
-        DPRINT "* IN BOTTOM RIGHT CORNER OF LEVEL", DEBUG_AVG
-        new_x% = BALL.X% - rand_in_range(1,pad%)
-        IF new_x% <> BALL.X% THEN 
-            BALL.HIT_90_NUM% = 0
-            ball_erase BALL.Y%, BALL.X%
-            BALL.X% = new_x%
-            ball_sound_random
-            STATS.BALL_RANDOMS% = STATS.BALL_RANDOMS% + 1
-        END IF
-    END IF    
-END SUB
-
-
-SUB ball_bounce_top
-    DPRINT "ball_bounce_top", DEBUG_AVG
-    BALL.Y_DIR% = BALL.Y_DIR% * -1
-    DIM AS INTEGER new_x
-    ball_sound_bounce_top
-END SUB
-
-
-SUB ball_bounce_right   
-    DPRINT "ball_bounce_right", DEBUG_AVG
-    BALL.X_DIR% = BALL.X_DIR% * -1
-    ball_sound_bounce_right
-END SUB
-
-
-SUB ball_bounce_bot
-    DPRINT "ball_bounce_bot", DEBUG_AVG
-    BALL.Y_DIR% = BALL.Y_DIR% * -1
-    ball_sound_bounce_bot
-END SUB
-
-
-SUB ball_bounce_left
-    DPRINT "ball_bounce_left", DEBUG_AVG
-    BALL.X_DIR% = BALL.X_DIR% * -1
-    ball_sound_bounce_left
 END SUB
 
 

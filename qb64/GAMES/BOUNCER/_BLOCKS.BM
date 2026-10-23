@@ -64,8 +64,8 @@ SUB blocks_init
         IF _BACKGROUNDCOLOR = 7 THEN BALL.KOLOR& = 0
         BLOCKS(i%).X% = x%
         BLOCKS(i%).Y% = y%
-        BLOCKS(i%).W% = rand_in_range(1, CFG.BLOCK_MAX_W%)
-        BLOCKS(i%).H% = rand_in_range(1, CFG.BLOCK_MAX_H%)
+        BLOCKS(i%).W% = w%
+        BLOCKS(i%).H% = h%
         BLOCKS(i%).KOLOR& = c&
         FOR j% = y% TO y%+h%
             screen_set_active_page GAME_SCREEN

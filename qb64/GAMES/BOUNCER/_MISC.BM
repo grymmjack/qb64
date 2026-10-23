@@ -87,7 +87,7 @@ FUNCTION rand_in_range% (minimum%, maximum%)
     DPRINT _
         "rand_in_range(minimum%=" + n$(minimum%) + _
         ", maximum%=" + n$(maximum%) + ")", DEBUG_MAX
-    rand_in_range% = INT(RND * (maximum% - minimum% + 1)) + 1
+    rand_in_range% = INT(RND * (maximum% - minimum% + 1)) + minimum%
 END FUNCTION
 
 FUNCTION rand_int_choice% (arr_choices%())

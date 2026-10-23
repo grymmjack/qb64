@@ -24,8 +24,8 @@ _CONSOLETITLE "BOUNCER"
 '$INCLUDE:'_ALL.BI'
 
 configure
-ball_init
 level_init
+ball_init
 block_init
 blocks_init
 timers_init
@@ -118,8 +118,12 @@ SYSTEM
 SUB game_step
     DPRINT "game_step", DEBUG_MIN
     IF DEBUG.ENABLED% = TRUE THEN DEBUG.NEXT_STEP% = FALSE
+    ' ON TIMER can fire between any two statements, so the timer only raises
+    ' flags and the work happens here, never in the middle of a ball move.
+    IF TICKS_TIMER.BLOCKS_DUE% THEN TICKS_TIMER.BLOCKS_DUE% = FALSE : blocks_init
+    IF TICKS_TIMER.CHAOS_DUE% THEN TICKS_TIMER.CHAOS_DUE% = FALSE : ball_chaos
     ball_move
-    ball_stay_in_bounds
+    ball_nudge_near_corners
     stats_update
 END SUB
 

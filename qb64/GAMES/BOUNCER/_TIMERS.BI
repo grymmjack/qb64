@@ -6,6 +6,8 @@ TYPE TIMER_OBJECT
     TICKS     AS LONG
     SECONDS   AS LONG
     HOLD      AS INTEGER
+    CHAOS_DUE  AS INTEGER 'set by the timer, handled in game_step
+    BLOCKS_DUE AS INTEGER 'set by the timer, handled in game_step
     LAP_COUNT AS INTEGER
 END TYPE
 
