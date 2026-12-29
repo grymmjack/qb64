@@ -1,0 +1,18 @@
+{ "frames": [
+  { "filename": "ANIM-3-TEST 0.png", "frame": {"x":0,"y":0,"w":128,"h":128}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x":0,"y":0,"w":128,"h":128}, "sourceSize": {"w":128,"h":128}, "duration": 100 },
+  { "filename": "ANIM-3-TEST 1.png", "frame": {"x":128,"y":0,"w":128,"h":128}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x":0,"y":0,"w":128,"h":128}, "sourceSize": {"w":128,"h":128}, "duration": 100 },
+  { "filename": "ANIM-3-TEST 2.png", "frame": {"x":256,"y":0,"w":128,"h":128}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x":0,"y":0,"w":128,"h":128}, "sourceSize": {"w":128,"h":128}, "duration": 100 },
+  { "filename": "ANIM-3-TEST 3.png", "frame": {"x":384,"y":0,"w":128,"h":128}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x":0,"y":0,"w":128,"h":128}, "sourceSize": {"w":128,"h":128}, "duration": 100 },
+  { "filename": "ANIM-3-TEST 4.png", "frame": {"x":0,"y":128,"w":128,"h":128}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x":0,"y":0,"w":128,"h":128}, "sourceSize": {"w":128,"h":128}, "duration": 100 },
+  { "filename": "ANIM-3-TEST 5.png", "frame": {"x":128,"y":128,"w":128,"h":128}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x":0,"y":0,"w":128,"h":128}, "sourceSize": {"w":128,"h":128}, "duration": 100 },
+  { "filename": "ANIM-3-TEST 6.png", "frame": {"x":256,"y":128,"w":128,"h":128}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x":0,"y":0,"w":128,"h":128}, "sourceSize": {"w":128,"h":128}, "duration": 100 },
+  { "filename": "ANIM-3-TEST 7.png", "frame": {"x":384,"y":128,"w":128,"h":128}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x":0,"y":0,"w":128,"h":128}, "sourceSize": {"w":128,"h":128}, "duration": 100 }
+ ],
+ "meta": {
+  "app": "DRAW", "version": "2.7.0",
+  "image": "ANIM-3-TEST.png", "format": "RGBA8888",
+  "size": {"w":512,"h":256},
+  "scale": "4", "fps": 10, "loop": "forward",
+  "frameTags": [ { "name": "all", "from": 0, "to": 7, "direction": "forward" } ]
+ }
+}
